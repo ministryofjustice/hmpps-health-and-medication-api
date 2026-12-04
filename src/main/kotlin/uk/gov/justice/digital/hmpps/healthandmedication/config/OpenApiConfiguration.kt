@@ -22,7 +22,7 @@ import org.springframework.context.annotation.Configuration
 @Configuration
 class OpenApiConfiguration(
   buildProperties: BuildProperties,
-  @param:Value("\${api.hmpps-auth.base-url}") val oauthUrl: String,
+  @param:Value($$"${api.hmpps-auth.base-url}") val oauthUrl: String,
 ) {
   private val version: String = buildProperties.version ?: "unknown"
 
@@ -30,10 +30,10 @@ class OpenApiConfiguration(
   fun customOpenAPI(): OpenAPI = OpenAPI()
     .servers(
       listOf(
-        Server().url("https://health-and-medication-api-dev.hmpps.service.justice.gov.uk").description("Development"),
-        Server().url("https://health-and-medication-api-preprod.hmpps.service.justice.gov.uk").description("Pre-Production"),
-        Server().url("https://health-and-medication-api.hmpps.service.justice.gov.uk").description("Production"),
-        Server().url("http://localhost:8080").description("Local"),
+        Server().url("https://health-and-medication-api-dev.hmpps.service.justice.gov.uk").description("dev"),
+        Server().url("https://health-and-medication-api-preprod.hmpps.service.justice.gov.uk").description("preprod"),
+        Server().url("https://health-and-medication-api.hmpps.service.justice.gov.uk").description("prod"),
+        Server().url("http://localhost:8080").description("local"),
       ),
     )
     .info(
@@ -48,15 +48,15 @@ class OpenApiConfiguration(
           .scheme("bearer")
           .bearerFormat("JWT")
           .`in`(SecurityScheme.In.HEADER)
-          .name("Authorization"),
-      )
-        .addSecuritySchemes(
-          "hmpps-auth",
-          SecurityScheme()
-            .flows(getFlows())
-            .type(SecurityScheme.Type.OAUTH2)
-            .openIdConnectUrl("$oauthUrl/.well-known/openid-configuration"),
-        ),
+          .name("Authorization")
+          .description("An HMPPS Auth access token."),
+      ).addSecuritySchemes(
+        "hmpps-auth",
+        SecurityScheme()
+          .flows(getFlows())
+          .type(SecurityScheme.Type.OAUTH2)
+          .openIdConnectUrl("$oauthUrl/.well-known/openid-configuration"),
+      ),
     )
     .addSecurityItem(SecurityRequirement().addList("bearer-jwt", listOf("read", "write")))
 
@@ -78,8 +78,13 @@ class OpenApiConfiguration(
   @Bean
   fun openAPICustomiser(): OpenApiCustomizer {
     PrimitiveType.enablePartialTime() // Prevents generation of a LocalTime schema which causes conflicts with java.time.LocalTime
-    return OpenApiCustomizer {
-      it.components.schemas.forEach { (_, schema: Schema<*>) ->
+    return OpenApiCustomizer { openApi ->
+      openApi.paths
+        ?.values
+        ?.flatMap { it.readOperations() }
+        ?.forEach { it.addSecurityItem(SecurityRequirement().addList("bearer-jwt")) }
+
+      openApi.components.schemas.forEach { (_, schema: Schema<*>) ->
         val properties = schema.properties ?: mutableMapOf()
         for (propertyName in properties.keys) {
           val propertySchema = properties[propertyName]!!
