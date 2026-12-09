@@ -31,7 +31,7 @@ services:
       - APPLICATION_AUTHENTICATION_UI_ALLOWLIST=0.0.0.0/0
 
   health-and-medication-data-db:
-    image: postgres:18
+    image: postgres:19
     networks:
       - hmpps
     container_name: health-and-medication-data-db
