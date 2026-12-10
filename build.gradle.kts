@@ -2,9 +2,9 @@
 
 plugins {
   id("uk.gov.justice.hmpps.gradle-spring-boot") version "11.1.3"
-  kotlin("jvm") version "2.5.0"
-  kotlin("plugin.spring") version "2.5.0"
-  kotlin("plugin.jpa") version "2.5.0"
+  kotlin("jvm") version "2.4.21"
+  kotlin("plugin.spring") version "2.4.21"
+  kotlin("plugin.jpa") version "2.4.21"
   jacoco
   idea
 }
@@ -31,10 +31,6 @@ dependencies {
 
   // OpenAPI
   implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
-  constraints {
-    // Temporarily pin swagger-ui for dompurify issues CVE-2026-11680(2-4)
-    implementation("org.webjars:swagger-ui:5.36.0")
-  }
 
   // UUIDs
   implementation("com.fasterxml.uuid:java-uuid-generator:5.2.0")
@@ -56,9 +52,6 @@ dependencies {
   testImplementation("org.testcontainers:localstack:1.21.4")
   testImplementation("io.mockk:mockk:1.14.13")
   testImplementation("org.wiremock:wiremock-standalone:3.13.2")
-  testImplementation("io.swagger.parser.v3:swagger-parser:2.1.49") {
-    exclude(group = "io.swagger.core.v3")
-  }
   testImplementation("org.awaitility:awaitility-kotlin:4.4.0")
   testImplementation("org.mockito.kotlin:mockito-kotlin:6.4.0")
 }

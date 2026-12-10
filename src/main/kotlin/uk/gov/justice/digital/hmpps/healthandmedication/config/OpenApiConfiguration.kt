@@ -60,7 +60,7 @@ class OpenApiConfiguration(
     )
     .addSecurityItem(SecurityRequirement().addList("bearer-jwt", listOf("read", "write")))
 
-  fun getFlows(): OAuthFlows {
+  private fun getFlows(): OAuthFlows {
     val flows = OAuthFlows()
     val clientCredflow = OAuthFlow()
     clientCredflow.tokenUrl = "$oauthUrl/oauth/token"
